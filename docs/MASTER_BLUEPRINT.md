@@ -4,8 +4,19 @@
 - **Name:** LIVORA
 - **Tagline:** Your World. Your Life. Your Story.
 - **Genre:** Original 3D open-world life simulation
-- **Initial development target:** PC prototype; assess Android/iOS after performance testing. Console support is a later possibility, not a launch promise.
-- **Creative direction:** Realistic-feeling Mediterranean urban life, social freedom, meaningful everyday activities, and player-created stories.
+- **Initial development target:** Browser-based 3D prototype; evaluate a full game engine and mobile builds after the playable slice is proven.
+- **Creative direction:** A believable world with distinct cities, environments, social freedom, and player-created stories.
+
+## LIVORA WORLD — long-term world map
+The long-term world concept contains five major regions/cities. The visual references below are inspiration only; all maps, architecture, names, and assets must be original.
+
+1. **ANTEN** — inspired by Athens and the Mediterranean: historic neighbourhoods, Greek-inspired homes, coastal roads, cafés, plazas, and modern districts.
+2. **ISTANORA** — inspired by Istanbul: two large urban sides divided by a sea strait and connected by a signature bridge. The bridge and waterfront skyline should be original designs, not copies of real landmarks.
+3. **VANTARA** — inspired by New York and Dubai: dense skyscrapers, business towers, luxury residences, shopping areas, and a dramatic modern skyline.
+4. **ALPENRA** — inspired by Switzerland: green valleys, forests, lakes, mountain roads, alpine villages, and snowy peaks at higher elevations.
+5. **AURELIA** — the original South Mediterranean coastal city already under development. It remains part of LIVORA WORLD and will not be replaced by ANTEN.
+
+These five regions are the approved high-level world concept, not five completed or currently playable cities. Their exact positions, scale, transport links, travel distances, and build order still need map design and technical testing. The initial playable development slice remains AURELIA.
 
 ## AURELIA — first fictional city
 AURELIA is a large fictional South Mediterranean coastal city with exactly five main districts:
@@ -16,7 +27,7 @@ AURELIA is a large fictional South Mediterranean coastal city with exactly five 
 4. **GREEN HEIGHTS** — residential apartments and houses, parks, supermarkets, and neighbourhood spaces.
 5. **EASTSIDE** — local market, sports ground, community square, and neighbourhood businesses.
 
-The coastline runs along the south side. A connected road network links the districts. Exact scale, street geometry, landmarks, and travel distances remain to be designed and approved; illustrative map measurements are not final specifications.
+The coastline runs along the south side. A connected road network links the districts. Exact scale, street geometry, landmarks, and travel distances remain to be designed and approved.
 
 ## Player and life systems — long-term vision
 - Male and female player characters.
@@ -34,24 +45,24 @@ The coastline runs along the south side. A connected road network links the dist
 The design aspiration is 100–200 players in a city instance. This is not a guaranteed capacity. Networking architecture, server costs, moderation, latency, and load testing must determine the feasible number.
 
 ## Technology direction
-- Evaluate Unreal Engine 5 as the primary 3D engine.
+- Evaluate a suitable full 3D engine for the production game; Unreal Engine 5 remains a candidate.
 - Use GitHub for source control, project documentation, and change history.
 - Use AI coding/content tools as assistants; review generated code, assets, and licences before use.
 - Start with free tools and resources. Consider a GPU cloud workstation only when the prototype requires it.
 - Keep cloud coding environments distinct from GPU workstations: a coding agent's cloud runtime does not automatically run a full Unreal Editor session.
 
 ## Milestone roadmap
-1. Confirm the visual direction and a practical technical scope.
-2. Build a small, polished, playable slice of OLD AURELIA.
-3. Add one player character, camera, movement, and basic animation.
+1. Stabilise the small AURELIA playable slice.
+2. Improve the player, camera, environment, and touch controls.
+3. Build the opening flow: loading, account connection, character creation, and direct world entry.
 4. Add a few buildings, NPCs, and simple interactions.
 5. Prototype one home, one job, and a basic economy loop.
-6. Add vehicles and expand the environment incrementally.
-7. Research and prototype multiplayer; measure server and performance costs.
-8. Expand the five-district city and optimise for target platforms.
+6. Design the complete LIVORA WORLD master map, including the five regions.
+7. Expand regions incrementally, then research multiplayer and measure performance and server costs.
+8. Optimise for target platforms after real-device testing.
 
 ## First playable milestone — definition of done
-A small 3D street in OLD AURELIA that launches reliably on the development machine, has a controllable character and camera, supports walking around the street, and can be saved, reopened, and tested. No full-city or multiplayer work should be treated as complete until this milestone is stable.
+A small 3D street in OLD AURELIA that launches reliably, has a controllable character and camera, supports walking around the street, and can be saved, reopened, and tested. No full-world or multiplayer work should be treated as complete until built and validated.
 
 ## Project rules
 - Build original content; do not copy GTA, PUBG, or another game's protected maps, code, characters, or assets.
@@ -61,4 +72,4 @@ A small 3D street in OLD AURELIA that launches reliably on the development machi
 - The project owner approves major creative decisions; technical implementation must be tested before acceptance.
 
 ## Current status
-Planning baseline only. This repository currently contains project documentation; it does not yet contain an Unreal Engine project or a playable build.
+The repository contains project documentation and a browser-based 3D prototype. It is not yet a complete standalone mobile game or a full Unreal Engine project. The prototype currently covers an early AURELIA environment, player movement, a main menu, and a first character-creation screen; further features and testing remain.
