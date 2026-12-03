@@ -29,7 +29,7 @@ import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/js
 import {KTX2Loader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/meshopt_decoder.module.js';
 const canvas=document.querySelector('#game'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;
 const scene=new THREE.Scene();
 const skyCanvas=document.createElement('canvas');skyCanvas.width=1024;skyCanvas.height=512;
 const skyCtx=skyCanvas.getContext('2d');const skyGrad=skyCtx.createLinearGradient(0,0,0,512);
@@ -40,7 +40,7 @@ scene.background=skyTex;scene.fog=new THREE.Fog(0xd5d4c7,115,310);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,520);
 scene.add(new THREE.HemisphereLight(0xe4f3ff,0x756653,1.55));
 const sun=new THREE.DirectionalLight(0xffe2bd,3.1);sun.position.set(-85,105,65);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-190;sun.shadow.camera.right=190;sun.shadow.camera.top=190;sun.shadow.camera.bottom=-190;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-190;sun.shadow.camera.right=190;sun.shadow.camera.top=190;sun.shadow.camera.bottom=-190;
 sun.shadow.camera.near=1;sun.shadow.camera.far=360;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 // Fine procedural surface grain adds believable plaster, stone and road response.
 const grainCanvas=document.createElement('canvas');grainCanvas.width=256;grainCanvas.height=256;
@@ -48,17 +48,17 @@ const grainCtx=grainCanvas.getContext('2d');const grainImg=grainCtx.createImageD
 for(let p=0;p<grainImg.data.length;p+=4){const n=105+Math.random()*110;grainImg.data[p]=n;grainImg.data[p+1]=n;grainImg.data[p+2]=n;grainImg.data[p+3]=255;}
 grainCtx.putImageData(grainImg,0,0);const grainTex=new THREE.CanvasTexture(grainCanvas);
 grainTex.wrapS=grainTex.wrapT=THREE.RepeatWrapping;grainTex.repeat.set(2,2);
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.92,bumpMap:grainTex,bumpScale:.025});
+const materialCache=new Map();const mat=c=>{const key=typeof c==='number'?c: String(c);if(!materialCache.has(key))materialCache.set(key,new THREE.MeshStandardMaterial({color:c,roughness:.92,bumpMap:grainTex,bumpScale:.025}));return materialCache.get(key)};
 const groundMat=mat(0xb9ae91);groundMat.bumpScale=.075;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360,32,32),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=false;scene.add(m);return m}
 box(0,.025,0,13,.05,70,0xb9ad98);box(0,.04,-18,30,.06,22,0xc7b99e);
 for(let z=-32;z<33;z+=4)box(0,.065,z,12.8,.018,.08,0x948b7c);
 const colors=[0xe8cda7,0xd7b99a,0xe5d6bd,0xc9b39a,0xf0d8b8,0xd8c6a9];
 for(const side of [-1,1])for(let i=0;i<7;i++){const z=-29+i*9.5,w=5.5+(i%3)*1.1,h=7+(i%4)*1.6,x=side*10.2;box(x,h/2,z,w,h,7.8,colors[(i+(side===1?2:0))%colors.length]);box(x,h+.18,z,w+.25,.35,8,0xa77c58);for(let f=0;f<Math.floor(h/2.5);f++)for(let n=-1;n<=1;n++){const win=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.72),mat(0x42616b));win.position.set(x-side*(w/2+.035)+side*.04,1.8+f*2.35,z+n*1.65);scene.add(win);box(x-side*(w/2+.18),1.15+f*2.35,z+n*1.65,.38,.12,1,0xd4c0a3)}box(x-side*(w/2+.04),1.25,z+2.35,.13,2.4,1.15,0x654b39)}
 // OLD AURELIA street-life pass: balconies, shopfronts, lamps, paving and cafe seating.
 const iron=mat(0x293d3b),wood=mat(0x684a35),cream=mat(0xf0dfc4),terracotta=mat(0xb65f42),glass=new THREE.MeshStandardMaterial({color:0x456b75,roughness:.28,metalness:.12});
-function detailBox(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function detailBox(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;scene.add(o);return o;}
 for(const side of [-1,1]) for(let i=0;i<7;i++){
  const z=-29+i*9.5,w=5.5+(i%3)*1.1,x=side*10.2,face=x-side*(w/2+.12);
  detailBox(face,.13,z,.22,.16,2.1,wood);
@@ -83,9 +83,7 @@ function streetLamp(x,z){
 }
 for(const z of [-29,-19,-9,2,13,24]){streetLamp(-6.25,z);streetLamp(6.25,z);}
 const cobbleMat=[mat(0xc8b99f),mat(0xbcae96),mat(0xd2c4aa)];
-for(let z=-31;z<32;z+=1.15)for(let x=-5.8;x<=5.8;x+=1.15){
- detailBox(x,.105,z,.98,.045,.92,cobbleMat[(Math.floor(x*3+z*2)%3+3)%3]);
-}
+// Dense individual cobblestone meshes removed for smoother mobile performance; the textured street surface remains.
 function cafeSet(x,z){
  detailBox(x,.92,z,1.15,.12,1.15,wood);detailBox(x,.48,z,.12,.82,.12,iron);
  for(const dx of [-.9,.9])for(const dz of [-.65,.65]){
