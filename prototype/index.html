@@ -22,6 +22,7 @@
 <canvas id="game"></canvas>
 <script type="module">
 import * as THREE from 'three';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
 const canvas=document.querySelector('#game'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d7);scene.fog=new THREE.Fog(0x9bc7d7,42,105);
@@ -35,10 +36,13 @@ for(let z=-32;z<33;z+=4)box(0,.065,z,12.8,.018,.08,0x948b7c);
 const colors=[0xe8cda7,0xd7b99a,0xe5d6bd,0xc9b39a,0xf0d8b8,0xd8c6a9];
 for(const side of [-1,1])for(let i=0;i<7;i++){const z=-29+i*9.5,w=5.5+(i%3)*1.1,h=7+(i%4)*1.6,x=side*10.2;box(x,h/2,z,w,h,7.8,colors[(i+(side===1?2:0))%colors.length]);box(x,h+.18,z,w+.25,.35,8,0xa77c58);for(let f=0;f<Math.floor(h/2.5);f++)for(let n=-1;n<=1;n++){const win=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.72),mat(0x42616b));win.position.set(x-side*(w/2+.035)+side*.04,1.8+f*2.35,z+n*1.65);scene.add(win);box(x-side*(w/2+.18),1.15+f*2.35,z+n*1.65,.38,.12,1,0xd4c0a3)}box(x-side*(w/2+.04),1.25,z+2.35,.13,2.4,1.15,0x654b39)}
 const stone=mat(0xd7c8aa),water=new THREE.MeshStandardMaterial({color:0x55a9b5,metalness:.15,roughness:.25});
-const basin=new THREE.Mesh(new THREE.CylinderGeometry(3,3.3,.65,32),stone);basin.position.set(0,.4,-18);basin.castShadow=true;scene.add(basin);
-const pool=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.12,32),water);pool.position.set(0,.78,-18);scene.add(pool);
-const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.7,2.1,16),stone);pillar.position.set(0,1.7,-18);scene.add(pillar);
-const top=new THREE.Mesh(new THREE.SphereGeometry(.65,20,12),stone);top.position.set(0,2.85,-18);scene.add(top);
+// Tevy CC0 sandstone Town Hall landmark with clock tower.
+const townHallLoader=new GLTFLoader();
+townHallLoader.load('https://tevy.dev/models/town-hall/v1/lod1.glb',gltf=>{const townHall=gltf.scene;townHall.scale.setScalar(.34);const bounds=new THREE.Box3().setFromObject(townHall);townHall.position.set(-1.5,-bounds.min.y*.34,-28);townHall.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}});scene.add(townHall);},undefined,error=>console.warn('Town Hall model could not load:',error));
+const basin=new THREE.Mesh(new THREE.CylinderGeometry(3,3.3,.65,32),stone);basin.position.set(8,.4,-18);basin.castShadow=true;scene.add(basin);
+const pool=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.12,32),water);pool.position.set(8,.78,-18);scene.add(pool);
+const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.7,2.1,16),stone);pillar.position.set(8,1.7,-18);scene.add(pillar);
+const top=new THREE.Mesh(new THREE.SphereGeometry(.65,20,12),stone);top.position.set(8,2.85,-18);scene.add(top);
 for(const [x,z] of [[-5,-7],[5,-7],[-5,9],[5,9],[-13,-18],[13,-18]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,8),mat(0x79563a));t.position.set(x,1,z);scene.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45,12,10),mat(0x557b4d));crown.position.set(x,2.65,z);crown.castShadow=true;scene.add(crown);const pot=new THREE.Mesh(new THREE.CylinderGeometry(.85,.95,.55,16),mat(0xb58d69));pot.position.set(x,.28,z);scene.add(pot)}
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(180,45),new THREE.MeshStandardMaterial({color:0x398da4,roughness:.35}));sea.rotation.x=-Math.PI/2;sea.position.set(0,-.01,-66);scene.add(sea);
 const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1,4,8),mat(0x315a78));body.position.y=1.2;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xc58f6b));head.position.y=2.15;head.castShadow=true;player.add(head);player.position.set(0,0,13);
