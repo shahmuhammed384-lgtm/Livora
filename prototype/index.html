@@ -27,11 +27,11 @@ import {KTX2Loader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/js
 import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/meshopt_decoder.module.js';
 const canvas=document.querySelector('#game'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d7);scene.fog=new THREE.Fog(0x9bc7d7,42,105);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d7);scene.fog=new THREE.Fog(0x9bc7d7,95,260);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,520);
 scene.add(new THREE.HemisphereLight(0xffe9cf,0x647b72,2));const sun=new THREE.DirectionalLight(0xffe0b0,3.2);sun.position.set(-18,30,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.88});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0xb9ae91));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360),mat(0xb9ae91));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 box(0,.025,0,13,.05,70,0xb9ad98);box(0,.04,-18,30,.06,22,0xc7b99e);
 for(let z=-32;z<33;z+=4)box(0,.065,z,12.8,.018,.08,0x948b7c);
@@ -118,7 +118,86 @@ const pool=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.12,32),water);pool
 const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.7,2.1,16),stone);pillar.position.set(8,1.7,-18);scene.add(pillar);
 const top=new THREE.Mesh(new THREE.SphereGeometry(.65,20,12),stone);top.position.set(8,2.85,-18);scene.add(top);
 for(const [x,z] of [[-5,-7],[5,-7],[-5,9],[5,9],[-13,-18],[13,-18]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,8),mat(0x79563a));t.position.set(x,1,z);scene.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45,12,10),mat(0x557b4d));crown.position.set(x,2.65,z);crown.castShadow=true;scene.add(crown);const pot=new THREE.Mesh(new THREE.CylinderGeometry(.85,.95,.55,16),mat(0xb58d69));pot.position.set(x,.28,z);scene.add(pot)}
-const sea=new THREE.Mesh(new THREE.PlaneGeometry(180,45),new THREE.MeshStandardMaterial({color:0x398da4,roughness:.35}));sea.rotation.x=-Math.PI/2;sea.position.set(0,-.01,-66);scene.add(sea);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(360,70),new THREE.MeshStandardMaterial({color:0x398da4,roughness:.35}));sea.rotation.x=-Math.PI/2;sea.position.set(0,-.01,190);scene.add(sea);
+
+// AURELIA WORLD EXPANSION — five connected districts around Old Aurelia.
+// The existing Old Aurelia street and approved main menu remain unchanged.
+const asphalt=mat(0x555d5d),sidewalk=mat(0xc5b99f),towerGlass=mat(0x527783),roofTile=mat(0x995f46);
+function cityRoad(x,z,w,d){
+ box(x,.035,z,w,.07,d,asphalt);
+ if(w>d){box(x,.078,z-d*.5+1,w,.035,.28,sidewalk);box(x,.078,z+d*.5-1,w,.035,.28,sidewalk);}
+ else{box(x-w*.5+1,.078,z,.28,.035,d,sidewalk);box(x+w*.5-1,.078,z,.28,.035,d,sidewalk);}
+}
+function cityBuilding(x,z,w,h,d,color,style='home'){
+ box(x,h/2,z,w,h,d,color);
+ box(x,h+.16,z,w+.35,.32,d+.35,style==='tower'?0x52636a:roofTile);
+ const front=z-d/2-.07;
+ const floors=Math.max(2,Math.floor(h/3));
+ const cols=Math.max(2,Math.floor(w/2.5));
+ for(let fy=0;fy<floors;fy++)for(let fx=0;fx<cols;fx++){
+  const wx=x-w/2+(fx+.5)*w/cols, wy=1.35+fy*(h-1.6)/floors;
+  const ww=Math.min(.95,w/cols*.52), wh=style==='tower'?1.5:1.05;
+  const win=box(wx,wy,front,ww,wh,.1,style==='tower'?0x9fc6cf:0x42616b);
+  if(style!=='tower')box(wx,wy-wh*.58,front-.05,ww+.2,.12,.18,0xe6d7bd);
+ }
+ if(style==='home')for(const side of [-1,1]){
+  box(x+side*(w/2-.3),h*.55,z,.22,.28,d*.72,0x76513d);
+ }
+}
+function districtSign(label,x,z){
+ const c=document.createElement('canvas');c.width=512;c.height=128;
+ const ctx=c.getContext('2d');ctx.fillStyle='#203f4a';ctx.fillRect(0,0,512,128);
+ ctx.strokeStyle='#e7d4b5';ctx.lineWidth=7;ctx.strokeRect(7,7,498,114);
+ ctx.fillStyle='#fff0d6';ctx.font='bold 48px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,66);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(15,3.75),new THREE.MeshStandardMaterial({map:tex}));
+ sign.position.set(x,5,z);scene.add(sign);
+}
+// Broad boulevards and a ring road connect the five districts.
+cityRoad(0,-88,190,16); cityRoad(0,48,190,17);
+cityRoad(-78,5,16,250); cityRoad(78,5,16,250);
+cityRoad(0,5,16,250);
+cityRoad(0,-145,190,12); cityRoad(0,145,190,12);
+cityRoad(-145,5,12,290); cityRoad(145,5,12,290);
+// NOVA CENTER — a modern business skyline north of the old town.
+districtSign('NOVA CENTER',0,-126);
+for(const [x,z,w,h,d] of [[-48,-108,13,28,13],[-24,-112,15,38,14],[2,-111,17,48,16],[29,-110,14,32,14],[53,-107,13,25,13],[-38,-65,15,23,14],[35,-66,16,27,15]]){
+ cityBuilding(x,z,w,h,d,0x9babb0,'tower');
+}
+// GREEN HEIGHTS — calm residential blocks and a leafy park.
+districtSign('GREEN HEIGHTS',105,-120);
+for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+ const x=96+i*16,z=-78+j*23;
+ cityBuilding(x,z,10,9+(i+j)%3*2,12,[0xd9c7aa,0xe2d6c1,0xcab79b][(i+j)%3],'home');
+}
+for(let i=0;i<9;i++){
+ const x=91+(i%3)*12,z=-6+Math.floor(i/3)*12;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2.2,7),mat(0x76543b));trunk.position.set(x,1.1,z);scene.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(2.1,10,8),mat(0x52764c));crown.position.set(x,3.4,z);scene.add(crown);
+}
+// EASTSIDE — compact local market, workshops and sports ground.
+districtSign('EASTSIDE',105,34);
+for(let i=0;i<5;i++){
+ cityBuilding(94+i*13,76,10,7+(i%2),13,[0xd6b99a,0xe0c9a9,0xc5ad8e][i%3],'home');
+}
+cityRoad(113,116,54,9);
+const pitch=new THREE.Mesh(new THREE.PlaneGeometry(38,25),new THREE.MeshStandardMaterial({color:0x527b50,roughness:1}));
+pitch.rotation.x=-Math.PI/2;pitch.position.set(112,.09,116);scene.add(pitch);
+for(const x of [93,131]){box(x,.8,116,.25,1.6,.25,0xf1e8d5);box(x,.8,116+(x===93?0:0),.25,1.6,.25,0xf1e8d5);}
+// BLUE HARBOR — seaside hotels, marina edge and promenade.
+districtSign('BLUE HARBOR',-105,104);
+cityRoad(-94,142,88,10);
+for(let i=0;i<5;i++){
+ cityBuilding(-132+i*19,82,13,12+(i%3)*3,15,[0xe5d1b3,0xd7c3a6,0xf0dfc4][i%3],'home');
+}
+const promenade=mat(0xd8c8aa);
+box(-95,.12,162,100,.22,12,0xd8c8aa);
+for(let i=0;i<8;i++){
+ const post=box(-140+i*13,.65,157,.22,1.3,.22,0xeee1c8);
+}
+const marina=new THREE.Mesh(new THREE.PlaneGeometry(115,45),new THREE.MeshStandardMaterial({color:0x398da4,roughness:.3}));
+marina.rotation.x=-Math.PI/2;marina.position.set(-96,-.005,205);scene.add(marina);
+
 const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1,4,8),mat(0x315a78));body.position.y=1.2;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xc58f6b));head.position.y=2.15;head.castShadow=true;player.add(head);player.position.set(0,0,13);
 const keys={forward:false,back:false,left:false,right:false};function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});const off=()=>keys[key]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}bind('up','forward');bind('down','back');bind('left','left');bind('right','right');
 let playing=false;document.querySelector('#play').addEventListener('click',()=>{playing=true;document.querySelector('#menu').style.display='none';document.querySelector('#controls').style.display='grid';document.querySelector('#hint').style.display='block'});
@@ -128,6 +207,6 @@ let cameraYaw=0,cameraPitch=.12,dragging=false,lastX=0,lastY=0;
 canvas.addEventListener('pointerdown',e=>{if(!playing)return;dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!dragging||!playing)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;cameraYaw-=dx*.008;cameraPitch=THREE.MathUtils.clamp(cameraPitch-dy*.006,-.25,.75)});
 function stopLook(){dragging=false}canvas.addEventListener('pointerup',stopLook);canvas.addEventListener('pointercancel',stopLook);canvas.addEventListener('lostpointercapture',stopLook);
-function animate(){requestAnimationFrame(animate);if(playing){const v=new THREE.Vector3((keys.right?1:0)-(keys.left?1:0),0,(keys.back?1:0)-(keys.forward?1:0));if(v.lengthSq()){v.normalize();player.position.addScaledVector(v,.105);player.position.x=THREE.MathUtils.clamp(player.position.x,-5.7,5.7);player.position.z=THREE.MathUtils.clamp(player.position.z,-31,30);player.rotation.y=Math.atan2(v.x,v.z)}const distance=9;const desired=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*distance,player.position.y+4.4+cameraPitch*5,player.position.z+Math.cos(cameraYaw)*distance);camera.position.lerp(desired,.12);target.set(player.position.x,1.25,player.position.z);camera.lookAt(target)}else{camera.position.lerp(new THREE.Vector3(18,16,25),.025);camera.lookAt(0,1,-9)}renderer.render(scene,camera)}animate();
+function animate(){requestAnimationFrame(animate);if(playing){const v=new THREE.Vector3((keys.right?1:0)-(keys.left?1:0),0,(keys.back?1:0)-(keys.forward?1:0));if(v.lengthSq()){v.normalize();player.position.addScaledVector(v,.16);player.position.x=THREE.MathUtils.clamp(player.position.x,-155,155);player.position.z=THREE.MathUtils.clamp(player.position.z,-150,150);player.rotation.y=Math.atan2(v.x,v.z)}const distance=11;const desired=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*distance,player.position.y+4.4+cameraPitch*5,player.position.z+Math.cos(cameraYaw)*distance);camera.position.lerp(desired,.12);target.set(player.position.x,1.25,player.position.z);camera.lookAt(target)}else{camera.position.lerp(new THREE.Vector3(18,16,25),.025);camera.lookAt(0,1,-9)}renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
