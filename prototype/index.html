@@ -83,6 +83,29 @@ function streetLamp(x,z){
 }
 for(const z of [-29,-19,-9,2,13,24]){streetLamp(-6.25,z);streetLamp(6.25,z);}
 const cobbleMat=[mat(0xc8b99f),mat(0xbcae96),mat(0xd2c4aa)];
+// Old Aurelia pedestrian details: compact crossing, benches and public bins.
+const roadMark=mat(0xe9e5d8),benchWood=mat(0x76513a),binMetal=mat(0x3e5554);
+for(let i=-5;i<=5;i++){
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.72,.025,.62),roadMark);
+  stripe.position.set(i*1.05,.095,29.2);scene.add(stripe);
+}
+function streetBench(x,z,rot=0){
+  const seat=detailBox(x,.62,z,1.65,.13,.48,benchWood);
+  seat.rotation.y=rot;
+  for(const dx of [-.62,.62]){
+    const leg=detailBox(x+dx,.31,z,.1,.58,.42,iron);leg.rotation.y=rot;
+  }
+  for(const dz of [-.19,.19]){
+    const back=detailBox(x,.98,z+dz,1.65,.12,.1,benchWood);back.rotation.y=rot;
+  }
+}
+function streetBin(x,z){
+  detailBox(x,.48,z,.48,.9,.48,binMetal);
+  detailBox(x,.95,z,.56,.1,.56,iron);
+  detailBox(x,.55,z-.246,.2,.24,.018,cream);
+}
+streetBench(-5.55,18);streetBench(5.55,-15);
+streetBin(-5.65,-11);streetBin(5.65,11);
 // Dense individual cobblestone meshes removed for smoother mobile performance; the textured street surface remains.
 function cafeSet(x,z){
  detailBox(x,.92,z,1.15,.12,1.15,wood);detailBox(x,.48,z,.12,.82,.12,iron);
