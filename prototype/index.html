@@ -76,6 +76,38 @@ function cafeSet(x,z){
  }
 }
 cafeSet(-4.45,-3);cafeSet(4.45,5);
+// Extra Mediterranean architecture pass: stone cornices, corner pilasters,
+// framed upper windows, shutters, flower boxes and readable shop signs.
+const limestone=mat(0xe5d3b7),shadowStone=mat(0x9d8064),shutterMat=mat(0x45645e),leafMat=mat(0x55774a);
+const signWords=['CAFE','BAKERY','MARKET','TAVERNA','FLOWERS','GELATO'];
+for(const side of [-1,1]) for(let i=0;i<7;i++){
+ const z=-29+i*9.5,w=5.5+(i%3)*1.1,h=7+(i%4)*1.6,x=side*10.2,face=x-side*(w/2+.18);
+ // Stronger roofline and stone corner details
+ detailBox(x-side*(w/2+.05),h-.18,z,w+.28,.28,8.05,limestone);
+ for(const edge of [-1,1]) detailBox(face,h*.52,z+edge*3.72,.24,h*.96,.24,limestone);
+ detailBox(face-side*.08,2.72,z, w*.72,.16,.22,shadowStone);
+ // Upper-floor shutters, stone sills and small flower planters
+ for(let floor=0;floor<Math.floor((h-2.8)/2.45);floor++) for(const winZ of [-1.45,1.45]){
+  const wy=3.45+floor*2.35,wz=z+winZ;
+  detailBox(face-side*.13,wy,wz-.57,.1,1.28,.16,shutterMat);
+  detailBox(face-side*.13,wy,wz+.57,.1,1.28,.16,shutterMat);
+  detailBox(face-side*.2,wy-.68,wz,.32,.13,1.55,limestone);
+  if(floor===0){
+   detailBox(face-side*.48,wy-.83,wz,.48,.28,1.35,wood);
+   for(let p=-2;p<=2;p++)detailBox(face-side*.5,wy-.67,wz+p*.22,.38,.22,.035,leafMat);
+  }
+ }
+ // Individually textured shop fascia with original generic shop names
+ if(i<6){
+  const c=document.createElement('canvas');c.width=512;c.height=128;
+  const cx=c.getContext('2d');cx.fillStyle='#29464a';cx.fillRect(0,0,512,128);
+  cx.strokeStyle='#e7d2ae';cx.lineWidth=8;cx.strokeRect(8,8,496,112);
+  cx.fillStyle='#f4e7cf';cx.font='bold 54px Georgia';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(signWords[(i+(side===1?2:0))%signWords.length],256,66);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const board=new THREE.Mesh(new THREE.PlaneGeometry(3.1,.78),new THREE.MeshStandardMaterial({map:tex,roughness:.72}));
+  board.position.set(face-side*.16,3.35,z);board.rotation.y=side===1?Math.PI:0;scene.add(board);
+ }
+}
 const stone=mat(0xd7c8aa),water=new THREE.MeshStandardMaterial({color:0x55a9b5,metalness:.15,roughness:.25});
 // Tevy CC0 sandstone Town Hall landmark with clock tower.
 const ktx2Loader=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/basis/').detectSupport(renderer);
