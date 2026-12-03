@@ -150,13 +150,13 @@ function cityRoad(x,z,w,d){
 }
 const worldColliders=[];
 function addWorldCollider(cx,cz,w,d){worldColliders.push({minX:cx-w/2,maxX:cx+w/2,minZ:cz-d/2,maxZ:cz+d/2});}
-function blockedAt(px,pz){const r=.38;return worldColliders.some(c=>px+r>c.minX&&px-r<c.maxX&&pz+r>c.minZ&&pz-r<c.maxZ);}
+function blockedAt(px,pz){const r=.62;return worldColliders.some(c=>px+r>c.minX&&px-r<c.maxX&&pz+r>c.minZ&&pz-r<c.maxZ);}
 function cityBuilding(x,z,w,h,d,color,style='home'){
  const front=z-d/2-.07;
  if(style==='home'){
   const double=h>=11;
   const wall=mat(color),inside=mat(0xe6d9c4),floor=mat(0xb99d7b),woodFloor=mat(0x87664a),trim=mat(0xeee0c8);
-  const wallH=double?4.45:4.15,doorW=2.55,doorH=2.95;
+  const wallH=double?6.1:5.2,doorW=4.2,doorH=4.35;
   // Walk-in house shell: floor, side/back walls and a real doorway in the front wall.
   box(x,.12,z,w,.24,d,0x9b896f);
   box(x,wallH/2,z-d/2+.12,w,.18,wallH,wall.color.getHex());
@@ -172,8 +172,12 @@ function cityBuilding(x,z,w,h,d,color,style='home'){
   addWorldCollider(x+w/2-.09,z,.22,d);
   addWorldCollider(x-w/2+(w-doorW)/4,front,(w-doorW)/2,.28);
   addWorldCollider(x+w/2-(w-doorW)/4,front,(w-doorW)/2,.28);
-  // Open roof lets the player and camera see the furnished rooms from above.
-  box(x,wallH+.08,z,w+.25,.16,d+.25,0x995f46);
+  // Open central roof: perimeter beams frame the house without hiding the rooms from the camera.
+  const roofT=.55;
+  box(x,wallH+.08,z-d/2+roofT/2,w+.35, .22,roofT,0x995f46);
+  box(x,wallH+.08,z+d/2-roofT/2,w+.35, .22,roofT,0x995f46);
+  box(x-w/2+roofT/2,wallH+.08,z,roofT,.22,d,0x995f46);
+  box(x+w/2-roofT/2,wallH+.08,z,roofT,.22,d,0x995f46);
   box(x,.27,z,w-.35,.08,d-.35,0xc8b89d);
   // Living room: sofa, coffee table, rug and wall-mounted TV.
   box(x-w*.22,.68,z+d*.19,2.25,.78,.82,0x526d78);
@@ -226,8 +230,8 @@ function cityBuilding(x,z,w,h,d,color,style='home'){
 }
 // Two nearby walk-in demonstration homes beside Old Aurelia's starting street.
 // The first is single-storey; the second has an upstairs floor and stairs.
-cityBuilding(-25,20,18,8,20,0xe0cdb0,'home');
-cityBuilding(25,20,20,12,22,0xd8c3a3,'home');
+cityBuilding(-31,23,28,10,28,0xe0cdb0,'home');
+cityBuilding(31,23,30,14,30,0xd8c3a3,'home');
 
 function districtSign(label,x,z){
  const c=document.createElement('canvas');c.width=512;c.height=128;
