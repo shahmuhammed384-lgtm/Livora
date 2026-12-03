@@ -149,21 +149,77 @@ function cityRoad(x,z,w,d){
  else{box(x-w*.5+1,.078,z,.28,.035,d,sidewalk);box(x+w*.5-1,.078,z,.28,.035,d,sidewalk);}
 }
 function cityBuilding(x,z,w,h,d,color,style='home'){
- box(x,h/2,z,w,h,d,color);
- box(x,h+.16,z,w+.35,.32,d+.35,style==='tower'?0x52636a:roofTile);
  const front=z-d/2-.07;
- const floors=Math.max(2,Math.floor(h/3));
- const cols=Math.max(2,Math.floor(w/2.5));
- for(let fy=0;fy<floors;fy++)for(let fx=0;fx<cols;fx++){
-  const wx=x-w/2+(fx+.5)*w/cols, wy=1.35+fy*(h-1.6)/floors;
-  const ww=Math.min(.95,w/cols*.52), wh=style==='tower'?1.5:1.05;
-  const win=box(wx,wy,front,ww,wh,.1,style==='tower'?0x9fc6cf:0x42616b);
-  if(style!=='tower')box(wx,wy-wh*.58,front-.05,ww+.2,.12,.18,0xe6d7bd);
- }
- if(style==='home')for(const side of [-1,1]){
-  box(x+side*(w/2-.3),h*.55,z,.22,.28,d*.72,0x76513d);
+ if(style==='home'){
+  const double=h>=11;
+  const wall=mat(color),inside=mat(0xe6d9c4),floor=mat(0xb99d7b),woodFloor=mat(0x87664a),trim=mat(0xeee0c8);
+  const wallH=double?3.15:3.35,doorW=1.65,doorH=2.35;
+  // Walk-in house shell: floor, side/back walls and a real doorway in the front wall.
+  box(x,.12,z,w,.24,d,0x9b896f);
+  box(x,wallH/2,z-d/2+.12,w,.18,wallH,wall.color.getHex());
+  box(x-w/2+.09,wallH/2,z,.18,wallH,d,wall.color.getHex());
+  box(x+w/2-.09,wallH/2,z,.18,wallH,d,wall.color.getHex());
+  const sideW=(w-doorW)/2;
+  box(x-w/2+sideW/2,wallH/2,front,sideW,wallH,.2,wall.color.getHex());
+  box(x+w/2-sideW/2,wallH/2,front,sideW,wallH,.2,wall.color.getHex());
+  box(x,doorH+(wallH-doorH)/2,front,doorW,wallH-doorH,.2,wall.color.getHex());
+  // Open roof lets the player and camera see the furnished rooms from above.
+  box(x,wallH+.08,z,w+.25,.16,d+.25,0x995f46);
+  box(x,.27,z,w-.35,.08,d-.35,0xc8b89d);
+  // Living room: sofa, coffee table, rug and wall-mounted TV.
+  box(x-w*.22,.68,z+d*.19,2.25,.78,.82,0x526d78);
+  box(x-w*.22,.31,z+d*.19,2.3,.14,.88,0x344c56);
+  box(x+w*.05,.43,z+d*.19,1.05,.08,.72,0x9c7653);
+  box(x+w*.38,1.35,z+d*.48,.12,.8,1.15,0x262d32);
+  box(x+w*.38,1.35,z+d*.405,.08,.58,.9,0x233d49);
+  // Kitchen counters and dining table.
+  box(x+w*.27,.62,z-d*.22,1.65,1.05,.58,0xd7c8ad);
+  box(x+w*.27,1.18,z-d*.22,1.7,.12,.62,0x554b40);
+  box(x-w*.1,.78,z-d*.2,1.25,.12,.9,0x795b40);
+  for(const dx of [-.48,.48])for(const dz of [-.34,.34])box(x-w*.1+dx,.4,z-d*.2+dz,.09,.7,.09,0x554536);
+  // Bedroom at the rear, with bed, headboard and bedside table.
+  box(x-w*.25,.55,z-d*.34,1.75,.28,2.15,0xd8d0c0);
+  box(x-w*.25,.78,z-d*.34,1.82,.18,2.2,0xf0e9dc);
+  box(x-w*.25,1.02,z-d*.34-0.8,1.8,.72,.12,0x684d3c);
+  box(x-w*.43,.48,z-d*.48,.48,.8,.48,0x87664a);
+  if(double){
+   // Upper floor, second bedroom and bathroom; stairs connect both levels.
+   box(x,wallH+.08,z,w-.25,.16,d-.25,0xb99d7b);
+   box(x-w*.23,wallH+1.05,z-d*.24,1.7,.28,2.05,0xd8d0c0);
+   box(x-w*.23,wallH+1.27,z-d*.24,1.76,.14,2.1,0xf0e9dc);
+   box(x+w*.3,wallH+.75,z-d*.3,1.25,1.3,1.15,0xe6e1d7);
+   box(x+w*.3,wallH+1.43,z-d*.3,1.35,.1,1.25,0xffffff);
+   for(let st=0;st<9;st++)box(x+w*.28, .42+st*.34,z+d*.36-st*.38,1.05,.12,.42,0x806044);
+   // Upper walls are deliberately partial so the upstairs rooms remain visible.
+   box(x-w/2+.09,wallH+1.35,z,.18,2.7,d,wall.color.getHex());
+   box(x+w/2-.09,wallH+1.35,z,.18,2.7,d,wall.color.getHex());
+  }else{
+   // Bathroom in the rear corner of single-storey homes.
+   box(x+w*.34,.58,z-d*.34,1.15,.85,1.15,0xe5e2d9);
+   box(x+w*.34,1.04,z-d*.34,1.2,.12,1.2,0xffffff);
+  }
+  // Door frame and warm porch light.
+  box(x-doorW/2-.08,doorH/2,front-.08,.14,doorH,.18,trim.color.getHex());
+  box(x+doorW/2+.08,doorH/2,front-.08,.14,doorH,.18,trim.color.getHex());
+  box(x,doorH+.07,front-.08,doorW+.3,.14,.2,trim.color.getHex());
+  box(x,2.55,front-.22,.32,.28,.18,0xffd18a);
+ }else{
+  box(x,h/2,z,w,h,d,color);
+  box(x,h+.16,z,w+.35,.32,d+.35,style==='tower'?0x52636a:roofTile);
+  const floors=Math.max(2,Math.floor(h/3)),cols=Math.max(2,Math.floor(w/2.5));
+  for(let fy=0;fy<floors;fy++)for(let fx=0;fx<cols;fx++){
+   const wx=x-w/2+(fx+.5)*w/cols,wy=1.35+fy*(h-1.6)/floors;
+   const ww=Math.min(.95,w/cols*.52),wh=1.05;
+   box(wx,wy,front,ww,wh,.1,style==='tower'?0x9fc6cf:0x42616b);
+   box(wx,wy-wh*.58,front-.05,ww+.2,.12,.18,0xe6d7bd);
+  }
  }
 }
+// Two nearby walk-in demonstration homes beside Old Aurelia's starting street.
+// The first is single-storey; the second has an upstairs floor and stairs.
+cityBuilding(-22,16,9,8,10,0xe0cdb0,'home');
+cityBuilding(22,16,10,12,11,0xd8c3a3,'home');
+
 function districtSign(label,x,z){
  const c=document.createElement('canvas');c.width=512;c.height=128;
  const ctx=c.getContext('2d');ctx.fillStyle='#203f4a';ctx.fillRect(0,0,512,128);
