@@ -28,8 +28,8 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
 import {KTX2Loader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/meshopt_decoder.module.js';
-const canvas=document.querySelector('#game'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;
+const canvas=document.querySelector('#game'),renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.0));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;
 const scene=new THREE.Scene();
 const skyCanvas=document.createElement('canvas');skyCanvas.width=1024;skyCanvas.height=512;
 const skyCtx=skyCanvas.getContext('2d');const skyGrad=skyCtx.createLinearGradient(0,0,0,512);
@@ -39,7 +39,7 @@ const skyTex=new THREE.CanvasTexture(skyCanvas);skyTex.colorSpace=THREE.SRGBColo
 scene.background=skyTex;scene.fog=new THREE.Fog(0xd5d4c7,115,310);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,520);
 scene.add(new THREE.HemisphereLight(0xe4f3ff,0x756653,1.55));
-const sun=new THREE.DirectionalLight(0xffe2bd,3.1);sun.position.set(-85,105,65);sun.castShadow=true;
+const sun=new THREE.DirectionalLight(0xffe2bd,3.1);sun.position.set(-85,105,65);sun.castShadow=false;
 sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-190;sun.shadow.camera.right=190;sun.shadow.camera.top=190;sun.shadow.camera.bottom=-190;
 sun.shadow.camera.near=1;sun.shadow.camera.far=360;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 // Fine procedural surface grain adds believable plaster, stone and road response.
@@ -48,8 +48,8 @@ const grainCtx=grainCanvas.getContext('2d');const grainImg=grainCtx.createImageD
 for(let p=0;p<grainImg.data.length;p+=4){const n=105+Math.random()*110;grainImg.data[p]=n;grainImg.data[p+1]=n;grainImg.data[p+2]=n;grainImg.data[p+3]=255;}
 grainCtx.putImageData(grainImg,0,0);const grainTex=new THREE.CanvasTexture(grainCanvas);
 grainTex.wrapS=grainTex.wrapT=THREE.RepeatWrapping;grainTex.repeat.set(2,2);
-const materialCache=new Map();const mat=c=>{const key=typeof c==='number'?c: String(c);if(!materialCache.has(key))materialCache.set(key,new THREE.MeshStandardMaterial({color:c,roughness:.92,bumpMap:grainTex,bumpScale:.025}));return materialCache.get(key)};
-const groundMat=mat(0xb9ae91);groundMat.bumpScale=.075;
+const materialCache=new Map();const mat=c=>{const key=typeof c==='number'?c: String(c);if(!materialCache.has(key))materialCache.set(key,new THREE.MeshStandardMaterial({color:c,roughness:.92}));return materialCache.get(key)};
+const groundMat=mat(0xb9ae91);groundMat.bumpMap=grainTex;groundMat.bumpScale=.035;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360,32,32),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=false;scene.add(m);return m}
 box(0,.025,0,13,.05,70,0xb9ad98);box(0,.04,-18,30,.06,22,0xc7b99e);
@@ -129,12 +129,12 @@ const stone=mat(0xd7c8aa),water=new THREE.MeshStandardMaterial({color:0x55a9b5,m
 // Tevy CC0 sandstone Town Hall landmark with clock tower.
 const ktx2Loader=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/basis/').detectSupport(renderer);
 const townHallLoader=new GLTFLoader().setKTX2Loader(ktx2Loader).setMeshoptDecoder(MeshoptDecoder);
-townHallLoader.load('https://tevy.dev/models/town-hall/v1/lod0.glb',gltf=>{const townHall=gltf.scene;townHall.scale.setScalar(.34);const bounds=new THREE.Box3().setFromObject(townHall);townHall.position.set(-1.5,-bounds.min.y,-28);townHall.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}});scene.add(townHall);},undefined,error=>console.warn('Town Hall model could not load:',error));
+townHallLoader.load('https://tevy.dev/models/town-hall/v1/lod0.glb',gltf=>{const townHall=gltf.scene;townHall.scale.setScalar(.34);const bounds=new THREE.Box3().setFromObject(townHall);townHall.position.set(-1.5,-bounds.min.y,-28);townHall.traverse(obj=>{if(obj.isMesh){obj.castShadow=false;obj.receiveShadow=false;}});scene.add(townHall);},undefined,error=>console.warn('Town Hall model could not load:',error));
 const basin=new THREE.Mesh(new THREE.CylinderGeometry(3,3.3,.65,32),stone);basin.position.set(8,.4,-18);basin.castShadow=true;scene.add(basin);
 const pool=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.12,32),water);pool.position.set(8,.78,-18);scene.add(pool);
 const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.7,2.1,16),stone);pillar.position.set(8,1.7,-18);scene.add(pillar);
 const top=new THREE.Mesh(new THREE.SphereGeometry(.65,20,12),stone);top.position.set(8,2.85,-18);scene.add(top);
-for(const [x,z] of [[-5,-7],[5,-7],[-5,9],[5,9],[-13,-18],[13,-18]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,8),mat(0x79563a));t.position.set(x,1,z);scene.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45,12,10),mat(0x557b4d));crown.position.set(x,2.65,z);crown.castShadow=true;scene.add(crown);const pot=new THREE.Mesh(new THREE.CylinderGeometry(.85,.95,.55,16),mat(0xb58d69));pot.position.set(x,.28,z);scene.add(pot)}
+for(const [x,z] of [[-5,-7],[5,-7],[-5,9],[5,9],[-13,-18],[13,-18]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,8),mat(0x79563a));t.position.set(x,1,z);scene.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45,12,10),mat(0x557b4d));crown.position.set(x,2.65,z);crown.castShadow=false;scene.add(crown);const pot=new THREE.Mesh(new THREE.CylinderGeometry(.85,.95,.55,16),mat(0xb58d69));pot.position.set(x,.28,z);scene.add(pot)}
 const seaMat=new THREE.MeshStandardMaterial({color:0x398da4,roughness:.2,metalness:.18,transparent:true,opacity:.96});
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(360,70,100,24),seaMat);sea.rotation.x=-Math.PI/2;sea.position.set(0,-.01,190);scene.add(sea);
 
@@ -326,7 +326,7 @@ const trousers=new THREE.MeshStandardMaterial({color:0x26313b,roughness:.92});
 const shoeMat=new THREE.MeshStandardMaterial({color:0x171d22,roughness:.8});
 const hairMat=new THREE.MeshStandardMaterial({color:0x211b18,roughness:.94});
 const detailMat=new THREE.MeshStandardMaterial({color:0xe0c9a9,roughness:.65});
-function part(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function part(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m;}
 const torso=part(player,new THREE.CapsuleGeometry(.36,.62,8,16),shirt,0,1.42,0,1,1,.72);
 const pelvis=part(player,new THREE.SphereGeometry(.37,20,14),trousers,0,.91,0,1,.62,.75);
 part(player,new THREE.CylinderGeometry(.105,.12,.19,16),skin,0,1.91,0);
@@ -412,7 +412,7 @@ for(const side of [-1,1]){
 }
 const femaleSkirtMat=new THREE.MeshStandardMaterial({color:0x263f58,roughness:.88,side:THREE.DoubleSide});
 const femaleSkirt=new THREE.Mesh(new THREE.CylinderGeometry(.31,.46,.48,24,1,true),femaleSkirtMat);
-femaleSkirt.position.set(0,.91,0);femaleSkirt.castShadow=true;femaleSkirt.receiveShadow=true;player.add(femaleSkirt);
+femaleSkirt.position.set(0,.91,0);femaleSkirt.castShadow=false;femaleSkirt.receiveShadow=false;player.add(femaleSkirt);
 const femaleWaist=new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,24),detailMat);
 femaleWaist.rotation.x=Math.PI/2;femaleWaist.position.set(0,1.15,0);player.add(femaleWaist);
 femaleHair.visible=false;femaleSkirt.visible=false;femaleWaist.visible=false;
