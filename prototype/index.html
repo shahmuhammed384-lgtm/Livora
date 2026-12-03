@@ -37,6 +37,45 @@ box(0,.025,0,13,.05,70,0xb9ad98);box(0,.04,-18,30,.06,22,0xc7b99e);
 for(let z=-32;z<33;z+=4)box(0,.065,z,12.8,.018,.08,0x948b7c);
 const colors=[0xe8cda7,0xd7b99a,0xe5d6bd,0xc9b39a,0xf0d8b8,0xd8c6a9];
 for(const side of [-1,1])for(let i=0;i<7;i++){const z=-29+i*9.5,w=5.5+(i%3)*1.1,h=7+(i%4)*1.6,x=side*10.2;box(x,h/2,z,w,h,7.8,colors[(i+(side===1?2:0))%colors.length]);box(x,h+.18,z,w+.25,.35,8,0xa77c58);for(let f=0;f<Math.floor(h/2.5);f++)for(let n=-1;n<=1;n++){const win=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.72),mat(0x42616b));win.position.set(x-side*(w/2+.035)+side*.04,1.8+f*2.35,z+n*1.65);scene.add(win);box(x-side*(w/2+.18),1.15+f*2.35,z+n*1.65,.38,.12,1,0xd4c0a3)}box(x-side*(w/2+.04),1.25,z+2.35,.13,2.4,1.15,0x654b39)}
+// OLD AURELIA street-life pass: balconies, shopfronts, lamps, paving and cafe seating.
+const iron=mat(0x293d3b),wood=mat(0x684a35),cream=mat(0xf0dfc4),terracotta=mat(0xb65f42),glass=new THREE.MeshStandardMaterial({color:0x456b75,roughness:.28,metalness:.12});
+function detailBox(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+for(const side of [-1,1]) for(let i=0;i<7;i++){
+ const z=-29+i*9.5,w=5.5+(i%3)*1.1,x=side*10.2,face=x-side*(w/2+.12);
+ detailBox(face,.13,z,.22,.16,2.1,wood);
+ detailBox(face-side*.05,1.25,z-1.25,.13,2.15,glass);
+ detailBox(face-side*.05,1.25,z+1.25,.13,2.15,glass);
+ detailBox(face-side*.13,2.38,z,.22,.16,3.35,cream);
+ const aw=detailBox(face-side*.78,2.65,z,1.45,.12,3.45,i%2?terracotta:mat(0x557d83));aw.rotation.z=side*.08;
+ for(let q=-1;q<=1;q++)detailBox(face-side*1.48,2.48,z+q*1.05,.08,.28,.12,cream);
+ if(i%2===0){
+  detailBox(face-side*.62,3.65,z,1.25,.16,2.45,wood);
+  detailBox(face-side*1.22,4.12,z-1.16,.09,.82,.09,iron);
+  detailBox(face-side*1.22,4.12,z+1.16,.09,.82,.09,iron);
+  detailBox(face-side*1.22,4.48,z,.09,.09,2.4,iron);
+  for(let b=-4;b<=4;b++)detailBox(face-side*1.22,4.12,z+b*.25,.07,.68,.045,iron);
+ }
+ detailBox(face-side*.2,3.05,z,.16,.48,1.65,i%3===0?mat(0x294e55):mat(0x8a583c));
+}
+function streetLamp(x,z){
+ detailBox(x,2.15,z,.13,4.3,.13,iron);detailBox(x,4.25,z,.55,.12,.55,iron);
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffb85a,emissiveIntensity:.65}));
+ glow.position.set(x,4.55,z);scene.add(glow);detailBox(x,4.82,z,.3,.08,.3,iron);
+}
+for(const z of [-29,-19,-9,2,13,24]){streetLamp(-6.25,z);streetLamp(6.25,z);}
+const cobbleMat=[mat(0xc8b99f),mat(0xbcae96),mat(0xd2c4aa)];
+for(let z=-31;z<32;z+=1.15)for(let x=-5.8;x<=5.8;x+=1.15){
+ detailBox(x,.105,z,.98,.045,.92,cobbleMat[(Math.floor(x*3+z*2)%3+3)%3]);
+}
+function cafeSet(x,z){
+ detailBox(x,.92,z,1.15,.12,1.15,wood);detailBox(x,.48,z,.12,.82,.12,iron);
+ for(const dx of [-.9,.9])for(const dz of [-.65,.65]){
+  detailBox(x+dx,.48,z+dz,.12,.8,.12,iron);
+  detailBox(x+dx,.88,z+dz,.78,.12,.72,terracotta);
+  detailBox(x+dx,.48,z+dz-.34,.72,.72,.08,wood);
+ }
+}
+cafeSet(-4.45,-3);cafeSet(4.45,5);
 const stone=mat(0xd7c8aa),water=new THREE.MeshStandardMaterial({color:0x55a9b5,metalness:.15,roughness:.25});
 // Tevy CC0 sandstone Town Hall landmark with clock tower.
 const ktx2Loader=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/basis/').detectSupport(renderer);
