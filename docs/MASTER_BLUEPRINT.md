@@ -12,7 +12,7 @@ The long-term world concept contains five major regions/cities. The visual refer
 
 1. **ANTEN** — inspired by Athens and the Mediterranean: historic neighbourhoods, Greek-inspired homes, coastal roads, cafés, plazas, and modern districts.
 2. **ISTANORA** — inspired by Istanbul: two large urban sides divided by a sea strait and connected by a signature bridge. The bridge and waterfront skyline should be original designs, not copies of real landmarks.
-3. **VANTARA** — inspired by New York and Dubai: dense skyscrapers, business towers, luxury residences, shopping areas, and a dramatic modern skyline.
+3. **VANTARA CITY BAY** — a luxury twin-sided waterfront metropolis inspired by Dubai and New York. One side has dense skyscrapers, business towers, luxury hotels, and penthouses; the opposite side has exclusive private villas, mansions, landscaped gardens, and pools. A wide blue-water channel separates the two sides, with a signature bridge connecting them.
 4. **ALPENRA** — inspired by Switzerland: green valleys, forests, lakes, mountain roads, alpine villages, and snowy peaks at higher elevations.
 5. **AURELIA** — the original South Mediterranean coastal city already under development. It remains part of LIVORA WORLD and will not be replaced by ANTEN.
 
