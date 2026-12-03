@@ -26,12 +26,28 @@ import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/js
 import {KTX2Loader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/meshopt_decoder.module.js';
 const canvas=document.querySelector('#game'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d7);scene.fog=new THREE.Fog(0x9bc7d7,95,260);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.useLegacyLights=false;
+const scene=new THREE.Scene();
+const skyCanvas=document.createElement('canvas');skyCanvas.width=1024;skyCanvas.height=512;
+const skyCtx=skyCanvas.getContext('2d');const skyGrad=skyCtx.createLinearGradient(0,0,0,512);
+skyGrad.addColorStop(0,'#397ca2');skyGrad.addColorStop(.48,'#9ccbd7');skyGrad.addColorStop(.78,'#f1d8b5');skyGrad.addColorStop(1,'#e6c49c');
+skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,1024,512);
+const skyTex=new THREE.CanvasTexture(skyCanvas);skyTex.colorSpace=THREE.SRGBColorSpace;skyTex.mapping=THREE.EquirectangularReflectionMapping;
+scene.background=skyTex;scene.fog=new THREE.Fog(0xd5d4c7,115,310);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,520);
-scene.add(new THREE.HemisphereLight(0xffe9cf,0x647b72,2));const sun=new THREE.DirectionalLight(0xffe0b0,3.2);sun.position.set(-18,30,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.88});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360),mat(0xb9ae91));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+scene.add(new THREE.HemisphereLight(0xe4f3ff,0x756653,1.55));
+const sun=new THREE.DirectionalLight(0xffe2bd,3.1);sun.position.set(-85,105,65);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-190;sun.shadow.camera.right=190;sun.shadow.camera.top=190;sun.shadow.camera.bottom=-190;
+sun.shadow.camera.near=1;sun.shadow.camera.far=360;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
+// Fine procedural surface grain adds believable plaster, stone and road response.
+const grainCanvas=document.createElement('canvas');grainCanvas.width=256;grainCanvas.height=256;
+const grainCtx=grainCanvas.getContext('2d');const grainImg=grainCtx.createImageData(256,256);
+for(let p=0;p<grainImg.data.length;p+=4){const n=105+Math.random()*110;grainImg.data[p]=n;grainImg.data[p+1]=n;grainImg.data[p+2]=n;grainImg.data[p+3]=255;}
+grainCtx.putImageData(grainImg,0,0);const grainTex=new THREE.CanvasTexture(grainCanvas);
+grainTex.wrapS=grainTex.wrapT=THREE.RepeatWrapping;grainTex.repeat.set(2,2);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.92,bumpMap:grainTex,bumpScale:.025});
+const groundMat=mat(0xb9ae91);groundMat.bumpScale=.075;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360,32,32),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 box(0,.025,0,13,.05,70,0xb9ad98);box(0,.04,-18,30,.06,22,0xc7b99e);
 for(let z=-32;z<33;z+=4)box(0,.065,z,12.8,.018,.08,0x948b7c);
@@ -118,11 +134,12 @@ const pool=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.12,32),water);pool
 const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.7,2.1,16),stone);pillar.position.set(8,1.7,-18);scene.add(pillar);
 const top=new THREE.Mesh(new THREE.SphereGeometry(.65,20,12),stone);top.position.set(8,2.85,-18);scene.add(top);
 for(const [x,z] of [[-5,-7],[5,-7],[-5,9],[5,9],[-13,-18],[13,-18]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,8),mat(0x79563a));t.position.set(x,1,z);scene.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45,12,10),mat(0x557b4d));crown.position.set(x,2.65,z);crown.castShadow=true;scene.add(crown);const pot=new THREE.Mesh(new THREE.CylinderGeometry(.85,.95,.55,16),mat(0xb58d69));pot.position.set(x,.28,z);scene.add(pot)}
-const sea=new THREE.Mesh(new THREE.PlaneGeometry(360,70),new THREE.MeshStandardMaterial({color:0x398da4,roughness:.35}));sea.rotation.x=-Math.PI/2;sea.position.set(0,-.01,190);scene.add(sea);
+const seaMat=new THREE.MeshStandardMaterial({color:0x398da4,roughness:.2,metalness:.18,transparent:true,opacity:.96});
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(360,70,100,24),seaMat);sea.rotation.x=-Math.PI/2;sea.position.set(0,-.01,190);scene.add(sea);
 
 // AURELIA WORLD EXPANSION — five connected districts around Old Aurelia.
 // The existing Old Aurelia street and approved main menu remain unchanged.
-const asphalt=mat(0x555d5d),sidewalk=mat(0xc5b99f),towerGlass=mat(0x527783),roofTile=mat(0x995f46);
+const asphalt=mat(0x454d50),sidewalk=mat(0xc5b99f),towerGlass=new THREE.MeshStandardMaterial({color:0x527783,roughness:.22,metalness:.28}),roofTile=mat(0x995f46);
 function cityRoad(x,z,w,d){
  box(x,.035,z,w,.07,d,asphalt);
  if(w>d){box(x,.078,z-d*.5+1,w,.035,.28,sidewalk);box(x,.078,z+d*.5-1,w,.035,.28,sidewalk);}
@@ -198,7 +215,7 @@ for(let i=0;i<8;i++){
 const marina=new THREE.Mesh(new THREE.PlaneGeometry(115,45),new THREE.MeshStandardMaterial({color:0x398da4,roughness:.3}));
 marina.rotation.x=-Math.PI/2;marina.position.set(-96,-.005,205);scene.add(marina);
 
-const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1,4,8),mat(0x315a78));body.position.y=1.2;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xc58f6b));head.position.y=2.15;head.castShadow=true;player.add(head);player.position.set(0,0,13);
+const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1,8,16),mat(0x315a78));body.position.y=1.2;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),mat(0xc58f6b));head.position.y=2.15;head.castShadow=true;player.add(head);player.position.set(0,0,13);
 const keys={forward:false,back:false,left:false,right:false};function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});const off=()=>keys[key]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}bind('up','forward');bind('down','back');bind('left','left');bind('right','right');
 let playing=false;document.querySelector('#play').addEventListener('click',()=>{playing=true;document.querySelector('#menu').style.display='none';document.querySelector('#controls').style.display='grid';document.querySelector('#hint').style.display='block'});
 document.querySelector('#about').addEventListener('click',()=>{document.querySelector('#menunote').textContent='AURELIA is our fictional Mediterranean city, planned with five districts: Old Aurelia, Nova Center, Blue Harbor, Green Heights and Eastside. This build begins in Old Aurelia.'});
