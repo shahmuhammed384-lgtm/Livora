@@ -16,7 +16,7 @@ The long-term world concept contains five major regions/cities. The visual refer
 4. **ALPENRA** — inspired by Switzerland: green valleys, forests, lakes, mountain roads, alpine villages, and snowy peaks at higher elevations.
 5. **AURELIA** — the original South Mediterranean coastal city already under development. It remains part of LIVORA WORLD and will not be replaced by ANTEN.
 
-These five regions are the approved high-level world concept, not five completed or currently playable cities. Their exact positions, scale, transport links, travel distances, and build order still need map design and technical testing. The initial playable development slice remains AURELIA.
+These five regions are the approved high-level world concept, not five completed or currently playable cities. They will be developed one at a time in this order: **1) AURELIA** (already in progress), **2) ANTEN**, **3) ISTANORA**, **4) VANTARA CITY + GRAND ISLAND**, and **5) ALPENRA**. Their exact positions, scale, transport links, and travel distances still need map design and technical testing. Do not start building the later regions before the current region reaches its agreed milestone.
 
 ## AURELIA — first fictional city
 AURELIA is a large fictional South Mediterranean coastal city with exactly five main districts:
