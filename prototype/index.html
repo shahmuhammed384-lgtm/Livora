@@ -230,7 +230,7 @@ const hairMat=new THREE.MeshStandardMaterial({color:0x211b18,roughness:.94});
 const detailMat=new THREE.MeshStandardMaterial({color:0xe0c9a9,roughness:.65});
 function part(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 const torso=part(player,new THREE.CapsuleGeometry(.36,.62,8,16),shirt,0,1.42,0,1,1,.72);
-part(player,new THREE.SphereGeometry(.37,20,14),trousers,0,.91,0,1,.62,.75);
+const pelvis=part(player,new THREE.SphereGeometry(.37,20,14),trousers,0,.91,0,1,.62,.75);
 part(player,new THREE.CylinderGeometry(.105,.12,.19,16),skin,0,1.91,0);
 const headGroup=new THREE.Group();headGroup.position.set(0,2.18,0);player.add(headGroup);
 part(headGroup,new THREE.SphereGeometry(.285,24,20),skinLight,0,0,0,.88,1.12,.9);
@@ -292,17 +292,31 @@ for(const side of [-1,1]){
  const hand=part(player,new THREE.SphereGeometry(.105,12,10),skin,side*.48,.68,.015, .92,.82,.75);
  for(let f=0;f<4;f++)part(player,new THREE.CapsuleGeometry(.018,.075,4,6),skin,side*.48+(f-1.5)*.045,.59,.035);
 }
-// A few curved hair locks soften the silhouette instead of a single helmet-like cap.
+// A few curved hair locks soften the male hairstyle instead of a single helmet-like cap.
 for(let i=0;i<5;i++){
  const a=-.8+i*.4;
  const lock=part(headGroup,new THREE.SphereGeometry(.09,12,10),hairMat,Math.sin(a)*.19,.19,Math.cos(a)*.12,.8,.55,.72);
  lock.rotation.z=-a*.35;
 }
+// Distinct female hairstyle: long back hair with two shoulder-length side locks.
+const femaleHair=new THREE.Group();headGroup.add(femaleHair);
+part(femaleHair,new THREE.SphereGeometry(.265,20,16),hairMat,0,.105,-.075,1.04,1.05,1.02);
+part(femaleHair,new THREE.CapsuleGeometry(.205,.48,8,14),hairMat,0,-.34,-.16,1.12,1.05,.72);
+for(const side of [-1,1]){
+ const lock=part(femaleHair,new THREE.CapsuleGeometry(.075,.52,8,12),hairMat,side*.235,-.28,.035,1,1,.9);
+ lock.rotation.z=side*-.12;
+}
+const femaleSkirtMat=new THREE.MeshStandardMaterial({color:0x263f58,roughness:.88,side:THREE.DoubleSide});
+const femaleSkirt=new THREE.Mesh(new THREE.CylinderGeometry(.31,.46,.48,24,1,true),femaleSkirtMat);
+femaleSkirt.position.set(0,.91,0);femaleSkirt.castShadow=true;femaleSkirt.receiveShadow=true;player.add(femaleSkirt);
+const femaleWaist=new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,24),detailMat);
+femaleWaist.rotation.x=Math.PI/2;femaleWaist.position.set(0,1.15,0);player.add(femaleWaist);
+femaleHair.visible=false;femaleSkirt.visible=false;femaleWaist.visible=false;
 // Raise the character root so the lowest shoe geometry rests on the ground plane.
 player.position.set(0,.18,13);
 
 const keys={forward:false,back:false,left:false,right:false,sprint:false,jump:false};function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});const off=()=>keys[key]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}bind('up','forward');bind('down','back');bind('left','left');bind('right','right');bind('sprint','sprint');bind('jump','jump');const keyMap={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'sprint',' ':'jump'};addEventListener('keydown',e=>{const k=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(k){keys[k]=true;if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault()}});addEventListener('keyup',e=>{const k=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(k)keys[k]=false});
-let playing=false;let chosenGender='Male',chosenOutfit='blue';const creator=document.querySelector('#creator');document.querySelector('#play').addEventListener('click',()=>{document.querySelector('#menu').style.display='none';creator.style.display='flex'});document.querySelectorAll('[data-gender]').forEach(b=>b.addEventListener('click',()=>{chosenGender=b.dataset.gender;document.querySelectorAll('[data-gender]').forEach(x=>x.classList.toggle('active',x===b))}));document.querySelectorAll('[data-outfit]').forEach(b=>b.addEventListener('click',()=>{chosenOutfit=b.dataset.outfit;document.querySelectorAll('[data-outfit]').forEach(x=>x.classList.toggle('active',x===b))}));document.querySelector('#age').addEventListener('input',e=>document.querySelector('#agevalue').textContent=e.target.value);document.querySelector('#enterworld').addEventListener('click',()=>{const age=Number(document.querySelector('#age').value);beardGroup.visible=chosenGender==='Male';headGroup.scale.set(1,chosenGender==='Female'?.97:1,1);const outfitColors={blue:0x263f58,sand:0x9a7653,green:0x365b48};shirt.color.set(outfitColors[chosenOutfit]);shirtLight.color.set(outfitColors[chosenOutfit]).multiplyScalar(1.45);player.scale.setScalar(age<18?.94:age>45?1.02:1);creator.style.display='none';playing=true;document.querySelector('#controls').style.display='grid';document.querySelector('#actions').style.display='flex';document.querySelector('#hint').style.display='block'});
+let playing=false;let chosenGender='Male',chosenOutfit='blue';const creator=document.querySelector('#creator');document.querySelector('#play').addEventListener('click',()=>{document.querySelector('#menu').style.display='none';creator.style.display='flex'});document.querySelectorAll('[data-gender]').forEach(b=>b.addEventListener('click',()=>{chosenGender=b.dataset.gender;document.querySelectorAll('[data-gender]').forEach(x=>x.classList.toggle('active',x===b))}));document.querySelectorAll('[data-outfit]').forEach(b=>b.addEventListener('click',()=>{chosenOutfit=b.dataset.outfit;document.querySelectorAll('[data-outfit]').forEach(x=>x.classList.toggle('active',x===b))}));document.querySelector('#age').addEventListener('input',e=>document.querySelector('#agevalue').textContent=e.target.value);document.querySelector('#enterworld').addEventListener('click',()=>{const age=Number(document.querySelector('#age').value);const isFemale=chosenGender==='Female';beardGroup.visible=!isFemale;femaleHair.visible=isFemale;femaleSkirt.visible=isFemale;femaleWaist.visible=isFemale;headGroup.scale.set(isFemale ? .98 : 1,isFemale ? .97 : 1,1);torso.scale.set(isFemale ? .88 : 1,isFemale ? .98 : 1,isFemale ? .9 : .72);pelvis.scale.set(isFemale ? 1.12 : 1,isFemale ? .68 : .62,isFemale ? .88 : .75);arms.forEach(a=>{a.shoulder.scale.set(isFemale ? .92 : 1,isFemale ? .98 : 1,1)});legs.forEach(l=>{l.hip.scale.set(isFemale ? 1.04 : 1,1,isFemale ? 1.04 : 1)});const outfitColors={blue:0x263f58,sand:0x9a7653,green:0x365b48};shirt.color.set(outfitColors[chosenOutfit]);shirtLight.color.set(outfitColors[chosenOutfit]).multiplyScalar(1.45);femaleSkirtMat.color.set(outfitColors[chosenOutfit]);player.scale.setScalar(age<18?.94:age>45?1.02:1);creator.style.display='none';playing=true;document.querySelector('#controls').style.display='grid';document.querySelector('#actions').style.display='flex';document.querySelector('#hint').style.display='block'});
 document.querySelector('#about').addEventListener('click',()=>{document.querySelector('#menunote').textContent='AURELIA is our fictional Mediterranean city, planned with five districts: Old Aurelia, Nova Center, Blue Harbor, Green Heights and Eastside. This build begins in Old Aurelia.'});
 const target=new THREE.Vector3();
 let cameraYaw=0,cameraPitch=.12,dragging=false,lastX=0,lastY=0;const moveVelocity=new THREE.Vector3();let verticalVelocity=0;const gravity=18;
