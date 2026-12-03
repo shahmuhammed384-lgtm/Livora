@@ -23,6 +23,8 @@
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
+import {KTX2Loader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/KTX2Loader.js';
+import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/meshopt_decoder.module.js';
 const canvas=document.querySelector('#game'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d7);scene.fog=new THREE.Fog(0x9bc7d7,42,105);
@@ -37,8 +39,9 @@ const colors=[0xe8cda7,0xd7b99a,0xe5d6bd,0xc9b39a,0xf0d8b8,0xd8c6a9];
 for(const side of [-1,1])for(let i=0;i<7;i++){const z=-29+i*9.5,w=5.5+(i%3)*1.1,h=7+(i%4)*1.6,x=side*10.2;box(x,h/2,z,w,h,7.8,colors[(i+(side===1?2:0))%colors.length]);box(x,h+.18,z,w+.25,.35,8,0xa77c58);for(let f=0;f<Math.floor(h/2.5);f++)for(let n=-1;n<=1;n++){const win=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.72),mat(0x42616b));win.position.set(x-side*(w/2+.035)+side*.04,1.8+f*2.35,z+n*1.65);scene.add(win);box(x-side*(w/2+.18),1.15+f*2.35,z+n*1.65,.38,.12,1,0xd4c0a3)}box(x-side*(w/2+.04),1.25,z+2.35,.13,2.4,1.15,0x654b39)}
 const stone=mat(0xd7c8aa),water=new THREE.MeshStandardMaterial({color:0x55a9b5,metalness:.15,roughness:.25});
 // Tevy CC0 sandstone Town Hall landmark with clock tower.
-const townHallLoader=new GLTFLoader();
-townHallLoader.load('https://tevy.dev/models/town-hall/v1/lod0.glb',gltf=>{const townHall=gltf.scene;townHall.scale.setScalar(.34);const bounds=new THREE.Box3().setFromObject(townHall);townHall.position.set(-1.5,-bounds.min.y*.34,-28);townHall.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}});scene.add(townHall);},undefined,error=>console.warn('Town Hall model could not load:',error));
+const ktx2Loader=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/basis/').detectSupport(renderer);
+const townHallLoader=new GLTFLoader().setKTX2Loader(ktx2Loader).setMeshoptDecoder(MeshoptDecoder);
+townHallLoader.load('https://tevy.dev/models/town-hall/v1/lod0.glb',gltf=>{const townHall=gltf.scene;townHall.scale.setScalar(.34);const bounds=new THREE.Box3().setFromObject(townHall);townHall.position.set(-1.5,-bounds.min.y,-28);townHall.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}});scene.add(townHall);},undefined,error=>console.warn('Town Hall model could not load:',error));
 const basin=new THREE.Mesh(new THREE.CylinderGeometry(3,3.3,.65,32),stone);basin.position.set(8,.4,-18);basin.castShadow=true;scene.add(basin);
 const pool=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.12,32),water);pool.position.set(8,.78,-18);scene.add(pool);
 const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.7,2.1,16),stone);pillar.position.set(8,1.7,-18);scene.add(pillar);
