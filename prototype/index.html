@@ -233,13 +233,30 @@ const headGroup=new THREE.Group();headGroup.position.set(0,2.18,0);player.add(he
 part(headGroup,new THREE.SphereGeometry(.285,24,20),skinLight,0,0,0,.88,1.12,.9);
 part(headGroup,new THREE.SphereGeometry(.29,20,14),hairMat,0,.145,-.035,.94,.55,.98);
 part(headGroup,new THREE.SphereGeometry(.18,18,12),hairMat,0,.19,.12,1,.45,.55);
+// Face anatomy: ears, eye whites, irises, pupils, brows, nose and mouth.
+const eyeWhite=new THREE.MeshStandardMaterial({color:0xf2eee4,roughness:.48});
+const irisMat=new THREE.MeshStandardMaterial({color:0x59402d,roughness:.38});
+const pupilMat=new THREE.MeshStandardMaterial({color:0x171719,roughness:.3});
+const browMat=new THREE.MeshStandardMaterial({color:0x30231e,roughness:.95});
+const beardMat=new THREE.MeshStandardMaterial({color:0x30231e,roughness:.98});
 for(const side of [-1,1]){
- part(headGroup,new THREE.SphereGeometry(.065,12,10),skin,side*.25,-.015,0,.7,1,.55);
- part(headGroup,new THREE.SphereGeometry(.035,12,10),detailMat,side*.105,.035,.245,1,.75,.45);
- part(headGroup,new THREE.SphereGeometry(.027,10,8),hairMat,side*.105,.035,.273,1,1,.5);
+ part(headGroup,new THREE.SphereGeometry(.065,16,12),skin,side*.25,-.015,0,.7,1,.55);
+ part(headGroup,new THREE.SphereGeometry(.045,16,12),eyeWhite,side*.105,.035,.245,1,.8,.42);
+ part(headGroup,new THREE.SphereGeometry(.024,14,10),irisMat,side*.105,.035,.264,1,1,.48);
+ part(headGroup,new THREE.SphereGeometry(.012,12,8),pupilMat,side*.105,.035,.276,1,1,.5);
+ part(headGroup,new THREE.SphereGeometry(.048,12,8),browMat,side*.105,.105,.238,1,.25,.5);
+ // Short sideburns blend the hairstyle into the jaw.
+ part(headGroup,new THREE.SphereGeometry(.075,12,10),hairMat,side*.235,-.105,-.015,.48,1.35,.72);
 }
-part(headGroup,new THREE.SphereGeometry(.045,12,8),skin,0,-.055,.255,.75,.7,.65);
-part(headGroup,new THREE.BoxGeometry(.11,.018,.018),hairMat,0,-.135,.24);
+// Subtle nose bridge and nostril shadow.
+part(headGroup,new THREE.SphereGeometry(.052,14,10),skinLight,0,-.035,.267,.58,1.35,.72);
+part(headGroup,new THREE.SphereGeometry(.018,10,8),skin,0,-.085,.282,1,.65,.7);
+const mouthMat=new THREE.MeshStandardMaterial({color:0x75463d,roughness:.9});
+part(headGroup,new THREE.BoxGeometry(.09,.018,.014),mouthMat,0,-.125,.252);
+// Neat short beard and moustache, sculpted to follow the lower face.
+part(headGroup,new THREE.SphereGeometry(.205,18,12),beardMat,0,-.175,.105,.88,.38,.72);
+for(const side of [-1,1])part(headGroup,new THREE.SphereGeometry(.065,12,8),beardMat,side*.045,-.115,.232,1,.42,.55);
+part(headGroup,new THREE.BoxGeometry(.105,.026,.018),beardMat,0,-.105,.245);
 const limbGeo=new THREE.CapsuleGeometry(.105,.38,6,12),foreGeo=new THREE.CapsuleGeometry(.085,.34,6,12);
 function makeArm(side){
  const shoulder=new THREE.Group();shoulder.position.set(side*.43,1.72,0);player.add(shoulder);
@@ -261,6 +278,23 @@ function makeLeg(side){
  return {hip,knee};
 }
 const arms=[makeArm(-1),makeArm(1)],legs=[makeLeg(-1),makeLeg(1)];
+// Clothing finish: folded collar, placket, buttons, sleeve cuffs, belt and hand details.
+const seamMat=new THREE.MeshStandardMaterial({color:0x172b3d,roughness:.9});
+part(player,new THREE.ConeGeometry(.115,.19,4),shirtLight,0,1.77,.265,1,1,.55).rotation.x=Math.PI;
+part(player,new THREE.BoxGeometry(.035,.38,.018),seamMat,0,1.43,.265);
+for(let b=0;b<3;b++)part(player,new THREE.SphereGeometry(.018,8,6),detailMat,0,1.56-b*.12,.282);
+part(player,new THREE.BoxGeometry(.58,.075,.48),seamMat,0,1.02,0);
+for(const side of [-1,1]){
+ part(player,new THREE.TorusGeometry(.105,.025,6,14),shirtLight,side*.48,1.2,0);
+ const hand=part(player,new THREE.SphereGeometry(.105,12,10),skin,side*.48,.68,.015, .92,.82,.75);
+ for(let f=0;f<4;f++)part(player,new THREE.CapsuleGeometry(.018,.075,4,6),skin,side*.48+(f-1.5)*.045,.59,.035);
+}
+// A few curved hair locks soften the silhouette instead of a single helmet-like cap.
+for(let i=0;i<5;i++){
+ const a=-.8+i*.4;
+ const lock=part(headGroup,new THREE.SphereGeometry(.09,12,10),hairMat,Math.sin(a)*.19,.19,Math.cos(a)*.12,.8,.55,.72);
+ lock.rotation.z=-a*.35;
+}
 player.position.set(0,0,13);
 
 const keys={forward:false,back:false,left:false,right:false,sprint:false,jump:false};function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});const off=()=>keys[key]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}bind('up','forward');bind('down','back');bind('left','left');bind('right','right');bind('sprint','sprint');bind('jump','jump');const keyMap={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'sprint',' ':'jump'};addEventListener('keydown',e=>{const k=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(k){keys[k]=true;if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault()}});addEventListener('keyup',e=>{const k=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(k)keys[k]=false});
