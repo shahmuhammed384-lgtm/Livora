@@ -12,12 +12,15 @@
 #controls{position:fixed;z-index:3;bottom:20px;left:50%;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);gap:7px}#controls button{border:1px solid #ffffff88;border-radius:14px;background:#173c4dbb;color:white;font-size:22px;touch-action:none}#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
 #hint{position:fixed;z-index:3;right:12px;bottom:18px;color:white;font-size:11px;text-shadow:0 1px 4px #18313c;text-align:right;display:none}#actions{position:fixed;z-index:3;right:18px;bottom:26px;display:none;gap:12px;align-items:end}#actions button{width:64px;height:64px;border:1px solid #ffffff99;border-radius:50%;background:#173c4dcc;color:white;font-size:11px;font-weight:800;touch-action:none}#actions #sprint{width:58px;height:58px;background:#315a78dd}
 @media(min-width:700px){.panel{margin-left:5vw}}
+
+#creator{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,20,29,.82);color:#fff}#createpanel{width:min(440px,100%);max-height:92vh;overflow:auto;padding:22px;border:1px solid #b8dce766;border-radius:16px;background:linear-gradient(145deg,#173b4aee,#102631f5);box-shadow:0 18px 60px #0008}#createpanel h2{margin:0 0 6px;font-size:26px;letter-spacing:2px}#createpanel p{margin:0 0 18px;color:#c5dbe0;font-size:13px}.crow{display:flex;gap:9px;margin:9px 0 16px}.choice{flex:1;padding:12px 8px;border:1px solid #91b9c488;border-radius:9px;background:#244858;color:#fff;font-weight:700}.choice.active{background:#d6edf0;color:#123442;border-color:#fff}#age{width:100%;accent-color:#b9e2e8}#agevalue{font-weight:800;color:#d6edf0}#enterworld{width:100%;padding:14px;border:0;border-radius:9px;background:#d6edf0;color:#123442;font-weight:850;letter-spacing:1.5px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
 </head>
 <body>
 <div id="brand"><b>LIVORA</b><small>AURELIA · FIRST PLAYABLE</small></div>
 <div id="menu"><div class="panel"><div class="eyebrow">WELCOME TO A NEW WORLD</div><h1>LIVORA</h1><div class="tag">Your World. Your Life. Your Story.</div><button id="play">▶ &nbsp; PLAY</button><button class="secondary" id="about">ABOUT THE WORLD</button><div class="note" id="menunote">Explore the first prototype area of AURELIA — a Mediterranean old-town street. This is an early development build.</div></div></div>
+<div id="creator"><div id="createpanel"><h2>CREATE YOUR CHARACTER</h2><p>Choose your starting character before entering AURELIA.</p><div style="font-size:12px;color:#b8dce7;letter-spacing:1px">CHARACTER</div><div class="crow"><button class="choice active" data-gender="Male">MALE</button><button class="choice" data-gender="Female">FEMALE</button></div><div style="display:flex;justify-content:space-between;font-size:13px"><span>AGE</span><span id="agevalue">23</span></div><input id="age" type="range" min="14" max="60" value="23"><div style="font-size:12px;color:#b8dce7;margin:15px 0 7px;letter-spacing:1px">STARTING OUTFIT</div><div class="crow"><button class="choice active" data-outfit="blue">BLUE</button><button class="choice" data-outfit="sand">SAND</button><button class="choice" data-outfit="green">GREEN</button></div><button id="enterworld">ENTER AURELIA</button></div></div>
 <div id="controls"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><div id="actions"><button id="sprint">SPRINT</button><button id="jump">JUMP</button></div><div id="hint">Move: arrows / WASD · Drag: camera<br>Sprint and jump controls added</div>
 <canvas id="game"></canvas>
 <script type="module">
@@ -238,7 +241,7 @@ const eyeWhite=new THREE.MeshStandardMaterial({color:0xf2eee4,roughness:.48});
 const irisMat=new THREE.MeshStandardMaterial({color:0x59402d,roughness:.38});
 const pupilMat=new THREE.MeshStandardMaterial({color:0x171719,roughness:.3});
 const browMat=new THREE.MeshStandardMaterial({color:0x30231e,roughness:.95});
-const beardMat=new THREE.MeshStandardMaterial({color:0x30231e,roughness:.98});
+const beardMat=new THREE.MeshStandardMaterial({color:0x30231e,roughness:.98});const beardGroup=new THREE.Group();headGroup.add(beardGroup);
 for(const side of [-1,1]){
  part(headGroup,new THREE.SphereGeometry(.065,16,12),skin,side*.25,-.015,0,.7,1,.55);
  part(headGroup,new THREE.SphereGeometry(.045,16,12),eyeWhite,side*.105,.035,.245,1,.8,.42);
@@ -254,9 +257,9 @@ part(headGroup,new THREE.SphereGeometry(.018,10,8),skin,0,-.085,.282,1,.65,.7);
 const mouthMat=new THREE.MeshStandardMaterial({color:0x75463d,roughness:.9});
 part(headGroup,new THREE.BoxGeometry(.09,.018,.014),mouthMat,0,-.125,.252);
 // Neat short beard and moustache, sculpted to follow the lower face.
-part(headGroup,new THREE.SphereGeometry(.205,18,12),beardMat,0,-.175,.105,.88,.38,.72);
-for(const side of [-1,1])part(headGroup,new THREE.SphereGeometry(.065,12,8),beardMat,side*.045,-.115,.232,1,.42,.55);
-part(headGroup,new THREE.BoxGeometry(.105,.026,.018),beardMat,0,-.105,.245);
+part(beardGroup,new THREE.SphereGeometry(.205,18,12),beardMat,0,-.175,.105,.88,.38,.72);
+for(const side of [-1,1])part(beardGroup,new THREE.SphereGeometry(.065,12,8),beardMat,side*.045,-.115,.232,1,.42,.55);
+part(beardGroup,new THREE.BoxGeometry(.105,.026,.018),beardMat,0,-.105,.245);
 const limbGeo=new THREE.CapsuleGeometry(.105,.38,6,12),foreGeo=new THREE.CapsuleGeometry(.085,.34,6,12);
 function makeArm(side){
  const shoulder=new THREE.Group();shoulder.position.set(side*.43,1.72,0);player.add(shoulder);
@@ -295,10 +298,11 @@ for(let i=0;i<5;i++){
  const lock=part(headGroup,new THREE.SphereGeometry(.09,12,10),hairMat,Math.sin(a)*.19,.19,Math.cos(a)*.12,.8,.55,.72);
  lock.rotation.z=-a*.35;
 }
-// Raise the character root so the lowest shoe geometry rests on the ground plane.\nplayer.position.set(0,.18,13);
+// Raise the character root so the lowest shoe geometry rests on the ground plane.
+player.position.set(0,.18,13);
 
 const keys={forward:false,back:false,left:false,right:false,sprint:false,jump:false};function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});const off=()=>keys[key]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}bind('up','forward');bind('down','back');bind('left','left');bind('right','right');bind('sprint','sprint');bind('jump','jump');const keyMap={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',Shift:'sprint',' ':'jump'};addEventListener('keydown',e=>{const k=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(k){keys[k]=true;if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault()}});addEventListener('keyup',e=>{const k=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(k)keys[k]=false});
-let playing=false;document.querySelector('#play').addEventListener('click',()=>{playing=true;document.querySelector('#menu').style.display='none';document.querySelector('#controls').style.display='grid';document.querySelector('#actions').style.display='flex';document.querySelector('#hint').style.display='block'});
+let playing=false;let chosenGender='Male',chosenOutfit='blue';const creator=document.querySelector('#creator');document.querySelector('#play').addEventListener('click',()=>{document.querySelector('#menu').style.display='none';creator.style.display='flex'});document.querySelectorAll('[data-gender]').forEach(b=>b.addEventListener('click',()=>{chosenGender=b.dataset.gender;document.querySelectorAll('[data-gender]').forEach(x=>x.classList.toggle('active',x===b))}));document.querySelectorAll('[data-outfit]').forEach(b=>b.addEventListener('click',()=>{chosenOutfit=b.dataset.outfit;document.querySelectorAll('[data-outfit]').forEach(x=>x.classList.toggle('active',x===b))}));document.querySelector('#age').addEventListener('input',e=>document.querySelector('#agevalue').textContent=e.target.value);document.querySelector('#enterworld').addEventListener('click',()=>{const age=Number(document.querySelector('#age').value);beardGroup.visible=chosenGender==='Male';headGroup.scale.set(1,chosenGender==='Female'?.97:1,1);const outfitColors={blue:0x263f58,sand:0x9a7653,green:0x365b48};shirt.color.set(outfitColors[chosenOutfit]);shirtLight.color.set(outfitColors[chosenOutfit]).multiplyScalar(1.45);player.scale.setScalar(age<18?.94:age>45?1.02:1);creator.style.display='none';playing=true;document.querySelector('#controls').style.display='grid';document.querySelector('#actions').style.display='flex';document.querySelector('#hint').style.display='block'});
 document.querySelector('#about').addEventListener('click',()=>{document.querySelector('#menunote').textContent='AURELIA is our fictional Mediterranean city, planned with five districts: Old Aurelia, Nova Center, Blue Harbor, Green Heights and Eastside. This build begins in Old Aurelia.'});
 const target=new THREE.Vector3();
 let cameraYaw=0,cameraPitch=.12,dragging=false,lastX=0,lastY=0;const moveVelocity=new THREE.Vector3();let verticalVelocity=0;const gravity=18;
